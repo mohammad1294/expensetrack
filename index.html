@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Spendr — Expense Tracker</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <!-- LOGIN PAGE -->
+  <div id="login-page" class="page active">
+    <div class="login-bg">
+      <div class="blob blob-1"></div>
+      <div class="blob blob-2"></div>
+      <div class="blob blob-3"></div>
+    </div>
+    <div class="login-card">
+      <div class="login-logo">
+        <span class="logo-icon">◈</span>
+        <span class="logo-text">Spendr</span>
+      </div>
+      <p class="login-tagline">Track every cent, own every decision.</p>
+      <div class="login-form">
+        <div class="input-group">
+          <label>Username</label>
+          <input type="text" id="login-username" placeholder="e.g. alex_doe" autocomplete="username"/>
+        </div>
+        <div class="input-group">
+          <label>Password</label>
+          <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password"/>
+        </div>
+        <p class="login-error" id="login-error"></p>
+        <button class="btn-primary" id="login-btn">Sign In</button>
+        <p class="login-hint">Demo: <strong>admin</strong> / <strong>1234</strong></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="app-page" class="page">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <span class="logo-icon">◈</span>
+        <span class="logo-text">Spendr</span>
+      </div>
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-tab="dashboard">
+          <span class="nav-icon">▦</span> Dashboard
+        </button>
+        <button class="nav-item" data-tab="expenses">
+          <span class="nav-icon">≡</span> Expenses
+        </button>
+        <button class="nav-item" data-tab="charts">
+          <span class="nav-icon">◉</span> Analytics
+        </button>
+      </nav>
+      <div class="sidebar-user">
+        <div class="user-avatar" id="user-avatar">A</div>
+        <div class="user-info">
+          <span class="user-name" id="user-name">Admin</span>
+          <span class="user-role">Personal Account</span>
+        </div>
+        <button class="logout-btn" id="logout-btn" title="Logout">⏻</button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+      <!-- DASHBOARD TAB -->
+      <section id="tab-dashboard" class="tab-content active">
+        <div class="page-header">
+          <div>
+            <h1>Good day, <span id="greeting-name">Admin</span> 👋</h1>
+            <p class="page-subtitle">Here's your financial snapshot</p>
+          </div>
+          <button class="btn-primary" id="open-modal-btn">+ Add Expense</button>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card stat-total">
+            <div class="stat-label">Total Spent</div>
+            <div class="stat-value" id="stat-total">$0.00</div>
+            <div class="stat-sub">All time</div>
+          </div>
+          <div class="stat-card stat-month">
+            <div class="stat-label">This Month</div>
+            <div class="stat-value" id="stat-month">$0.00</div>
+            <div class="stat-sub" id="stat-month-label">—</div>
+          </div>
+          <div class="stat-card stat-count">
+            <div class="stat-label">Transactions</div>
+            <div class="stat-value" id="stat-count">0</div>
+            <div class="stat-sub">Total entries</div>
+          </div>
+          <div class="stat-card stat-top">
+            <div class="stat-label">Top Category</div>
+            <div class="stat-value" id="stat-top">—</div>
+            <div class="stat-sub">Highest spending</div>
+          </div>
+        </div>
+
+        <div class="dashboard-charts">
+          <div class="chart-card">
+            <h3>Spending Trend</h3>
+            <canvas id="lineChart"></canvas>
+          </div>
+          <div class="chart-card chart-card-sm">
+            <h3>By Category</h3>
+            <canvas id="doughnutChart"></canvas>
+            <div class="doughnut-legend" id="doughnut-legend"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- EXPENSES TAB -->
+      <section id="tab-expenses" class="tab-content">
+        <div class="page-header">
+          <div>
+            <h1>Expenses</h1>
+            <p class="page-subtitle">All your recorded transactions</p>
+          </div>
+          <button class="btn-primary" id="open-modal-btn-2">+ Add Expense</button>
+        </div>
+
+        <div class="table-controls">
+          <input type="text" id="search-input" placeholder="Search expenses..." class="search-box"/>
+          <select id="filter-category" class="filter-select">
+            <option value="">All Categories</option>
+            <option value="Food">Food</option>
+            <option value="Transport">Transport</option>
+            <option value="Shopping">Shopping</option>
+            <option value="Health">Health</option>
+            <option value="Entertainment">Entertainment</option>
+            <option value="Bills">Bills</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="table-wrapper">
+          <table class="expense-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Description</th>
+                <th>Category</th>
+                <th>Amount</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="expense-tbody">
+              <tr class="empty-row" id="empty-row">
+                <td colspan="5">No expenses yet. Start adding some! 🎉</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- CHARTS TAB -->
+      <section id="tab-charts" class="tab-content">
+        <div class="page-header">
+          <div>
+            <h1>Analytics</h1>
+            <p class="page-subtitle">Visualize your spending patterns</p>
+          </div>
+        </div>
+        <div class="analytics-grid">
+          <div class="chart-card chart-full">
+            <h3>Monthly Spending Trend</h3>
+            <canvas id="lineChart2"></canvas>
+          </div>
+          <div class="chart-card chart-half">
+            <h3>Spending by Category</h3>
+            <canvas id="doughnutChart2"></canvas>
+          </div>
+          <div class="chart-card chart-half">
+            <h3>Category Breakdown</h3>
+            <div id="category-breakdown"></div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ADD EXPENSE MODAL -->
+  <div id="modal-overlay" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modal-title">Add Expense</h2>
+        <button class="modal-close" id="modal-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <div class="input-group">
+            <label>Date</label>
+            <input type="date" id="expense-date"/>
+          </div>
+          <div class="input-group">
+            <label>Amount ($)</label>
+            <input type="number" id="expense-amount" placeholder="0.00" min="0" step="0.01"/>
+          </div>
+        </div>
+        <div class="input-group">
+          <label>Description</label>
+          <input type="text" id="expense-desc" placeholder="e.g. Grocery run at Carrefour"/>
+        </div>
+        <div class="input-group">
+          <label>Category</label>
+          <select id="expense-category">
+            <option value="Food">🍔 Food</option>
+            <option value="Transport">🚗 Transport</option>
+            <option value="Shopping">🛍 Shopping</option>
+            <option value="Health">💊 Health</option>
+            <option value="Entertainment">🎬 Entertainment</option>
+            <option value="Bills">📃 Bills</option>
+            <option value="Other">📦 Other</option>
+          </select>
+        </div>
+        <p class="form-error" id="form-error"></p>
+        <div class="modal-actions">
+          <button class="btn-ghost" id="cancel-btn">Cancel</button>
+          <button class="btn-primary" id="save-expense-btn">Save Expense</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
